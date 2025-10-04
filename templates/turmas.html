@@ -1,0 +1,118 @@
+<!-- templates/turmas.html -->
+{% extends "base.html" %}
+{% block title %}Turmas – CEF 07{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><i class="fa-solid fa-people-roof me-2"></i>Turmas</h1>
+</div>
+
+<div class="row g-4">
+  <!-- Formulário de criação -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Cadastrar nova turma</h2>
+        <form method="post" action="{{ url_for('turmas') }}" class="needs-validation" novalidate>
+          <div class="mb-3">
+            <label for="turno" class="form-label">Turno</label>
+            <select id="turno" name="turno" class="form-select" required>
+              <option value="" selected disabled>Selecione o turno</option>
+              {% for t in turnos %}
+              <option value="{{ t }}">{{ t.title() }}</option>
+              {% endfor %}
+            </select>
+            <div class="invalid-feedback">Selecione um turno.</div>
+          </div>
+          <div class="mb-3">
+            <label for="nome" class="form-label">Nome da Turma</label>
+            <input type="text" id="nome" name="nome" class="form-control" placeholder="Ex.: B1 G" required>
+            <div class="invalid-feedback">Informe o nome da turma.</div>
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-plus me-1"></i> Salvar turma
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de turmas -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 mb-0">Turmas cadastradas</h2>
+          <div class="input-group input-group-sm" style="max-width: 260px;">
+            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="search" class="form-control" placeholder="Filtrar por nome/turno" id="flt-turmas">
+          </div>
+        </div>
+
+        {% if turmas %}
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="tbl-turmas">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 140px;">Turno</th>
+                <th>Turma</th>
+                <th style="width: 120px;" class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in turmas %}
+              <tr>
+                <td><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ t.turno }}</span></td>
+                <td class="fw-semibold">{{ t.nome }}</td>
+                <td class="text-end">
+                  <form method="post" action="{{ url_for('excluir_turma', turma_id=t.id) }}" onsubmit="return confirm('Excluir a turma {{ t.nome }}? Esta ação não pode ser desfeita.');" class="d-inline">
+                    <button class="btn btn-outline-danger btn-sm" type="submit">
+                      <i class="fa-solid fa-trash-can me-1"></i> Excluir
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center text-secondary py-5">
+          <i class="fa-regular fa-folder-open fa-2x mb-2"></i>
+          <p class="mb-0">Nenhuma turma cadastrada.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Validação Bootstrap
+  (function () {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+
+  // Filtro rápido na tabela
+  document.getElementById('flt-turmas')?.addEventListener('input', function() {
+    const term = this.value.toLowerCase();
+    document.querySelectorAll('#tbl-turmas tbody tr').forEach(tr => {
+      const turno = tr.children[0].innerText.toLowerCase();
+      const nome = tr.children[1].innerText.toLowerCase();
+      tr.style.display = (turno.includes(term) || nome.includes(term)) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

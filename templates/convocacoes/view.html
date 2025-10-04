@@ -1,0 +1,170 @@
+<!-- templates/convocacoes/view.html -->
+{% extends "base.html" %}
+{% block title %}Convocação – {{ c.aluno.nome }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">
+    <i class="fa-solid fa-bullhorn me-2 text-success"></i>Convocação
+  </h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('convocacao_agenda') }}" class="btn btn-outline-secondary">
+      <i class="fa-solid fa-calendar-days me-1"></i> Agenda
+    </a>
+    <a href="{{ url_for('convocacao_form') }}" class="btn btn-success">
+      <i class="fa-solid fa-plus me-1"></i> Nova Convocação
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Bloco de dados -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <!-- Cabeçalho visual -->
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="Logo CEF 07" width="52" height="52" class="rounded shadow-sm object-fit-cover">
+          <div>
+            <div class="fw-bold">CEF 07 – Sobradinho</div>
+            <div class="text-secondary small">Convocação de responsáveis</div>
+          </div>
+        </div>
+
+        <!-- Identificação -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100 bg-light">
+              <div class="small text-secondary text-uppercase fw-semibold">Estudante</div>
+              <div class="fs-5 fw-bold">{{ c.aluno.nome }}</div>
+              <div class="small mt-1">
+                Turma: <span class="fw-semibold">{{ c.turma.nome }}</span> ·
+                Turno: <span class="fw-semibold">{{ c.turma.turno }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100 bg-light">
+              <div class="small text-secondary text-uppercase fw-semibold">Responsável</div>
+              <div class="fs-6 fw-bold">{{ c.responsavel.nome }}</div>
+              <div class="small mt-1">
+                Canal de contato:
+                <span class="fw-semibold">{{ c.canal_contato or '—' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- Data/Hora + Status -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100">
+              <div class="small text-secondary text-uppercase fw-semibold">Data e Hora da Reunião</div>
+              <div class="mt-1 fs-6 fw-semibold">
+                {{ c.datahora.strftime('%d/%m/%Y %H:%M') }}
+              </div>
+              <div class="small text-secondary mt-1">
+                Criado por {{ c.autor.username }}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">
+                  {{ c.criado_por_papel.replace('_',' ').title() }}
+                </span>
+              </div>
+              <div class="small text-secondary">Criado em {{ c.criado_em.strftime('%d/%m/%Y %H:%M') }}</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100">
+              <div class="small text-secondary text-uppercase fw-semibold">Status atual</div>
+              <div class="mt-1">
+                <span class="badge rounded-pill {% if c.status in ['CONFIRMADA','REALIZADA'] %}text-bg-success{% elif c.status in ['REMARCADA'] %}text-bg-warning{% elif c.status in ['AUSENTE','CANCELADA'] %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
+                  {{ c.status }}
+                </span>
+              </div>
+              {% if c.confirmada_por %}
+              <div class="small mt-2">Confirmada por: <span class="fw-semibold">{{ c.confirmada_por }}</span></div>
+              {% endif %}
+              {% if c.observacoes %}
+              <div class="small mt-1 text-secondary">Obs.: {{ c.observacoes }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- Motivo -->
+        <div class="mb-3">
+          <div class="small text-secondary text-uppercase fw-semibold">Motivo / Objetivo</div>
+          <div class="mt-1">{{ c.motivo | nl2br }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bloco de atualização de status -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-3"><i class="fa-solid fa-pen-to-square me-2"></i>Atualizar status</h2>
+        <form method="post" action="{{ url_for('convocacao_status', convocacao_id=c.id) }}" class="needs-validation" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Status</label>
+            <div class="row g-2">
+              {% for s in statuses %}
+              <div class="col-6">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="status" id="st-{{ s }}" value="{{ s }}" {% if s == c.status %}checked{% endif %} required>
+                  <label class="form-check-label" for="st-{{ s }}">{{ s }}</label>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="invalid-feedback">Selecione um status.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Confirmada por</label>
+            <input type="text" class="form-control" name="confirmada_por" placeholder="Nome de quem confirmou (se aplicável)" value="{{ c.confirmada_por or '' }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Observações</label>
+            <textarea class="form-control" name="observacoes" rows="3" placeholder="Notas rápidas sobre remarcações, presença/ausência, etc.">{{ c.observacoes or '' }}</textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-success" type="submit">
+              <i class="fa-solid fa-floppy-disk me-1"></i> Salvar
+            </button>
+            <a href="{{ url_for('registros_list', tipo='convocacao') }}" class="btn btn-outline-secondary">
+              <i class="fa-solid fa-table-list me-1"></i> Histórico
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="small text-secondary mt-3">
+      <i class="fa-regular fa-lightbulb me-1"></i>
+      Dica: marque <strong>CONFIRMADA</strong> após retorno do responsável; use <strong>REMARCADA</strong> quando houver mudança de data/horário; use <strong>AUSENTE</strong> se não comparecer; finalize como <strong>REALIZADA</strong>.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Validação Bootstrap
+  (function () {
+    'use strict';
+    document.querySelectorAll('.needs-validation').forEach(form => {
+      form.addEventListener('submit', e => {
+        if (!form.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+</script>
+{% endblock %}

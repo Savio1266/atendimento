@@ -1,0 +1,130 @@
+<!-- templates/atendimentos/view.html -->
+{% extends "base.html" %}
+{% block title %}Atendimento – {{ a.aluno.nome }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">
+    <i class="fa-solid fa-handshake-angle me-2"></i>Atendimento
+  </h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('atendimento_docx', atendimento_id=a.id) }}">
+      <i class="fa-solid fa-file-word me-1"></i> Baixar DOCX
+    </a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('registros_list') }}">
+      <i class="fa-solid fa-table-list me-1"></i> Histórico
+    </a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="small text-secondary">Estudante</div>
+        <div class="fw-semibold">{{ a.aluno.nome }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="small text-secondary">Turma / Turno</div>
+        <div class="fw-semibold">{{ a.turma.nome }} / {{ a.turma.turno }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="small text-secondary">Data/Hora</div>
+        <div class="fw-semibold">
+          {{ a.data_atendimento.strftime('%d/%m/%Y') }}
+          {% if a.hora_atendimento %} {{ a.hora_atendimento.strftime('%H:%M') }}{% endif %}
+        </div>
+      </div>
+
+      <!-- Protocolo -->
+      <div class="col-md-6">
+        <div class="small text-secondary">Protocolo</div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge rounded-pill {% if a.protocolo %}text-bg-primary{% else %}text-bg-secondary{% endif %}">
+            {{ a.protocolo or '—' }}
+          </span>
+          {% if a.protocolo %}
+          <button class="btn btn-outline-secondary btn-sm" id="btn-copy-proto">
+            <i class="fa-regular fa-copy"></i> Copiar
+          </button>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="small text-secondary">Responsável</div>
+        <div class="fw-semibold">{{ a.responsavel.nome if a.responsavel else '—' }}</div>
+      </div>
+
+      {% if a.envolve_professor and a.professor_nome %}
+      <div class="col-md-6">
+        <div class="small text-secondary">Professor(a) envolvido(a)</div>
+        <div class="fw-semibold">{{ a.professor_nome }}</div>
+      </div>
+      {% endif %}
+
+      {% if a.assunto %}
+      <div class="col-12">
+        <div class="small text-secondary">Assunto</div>
+        <div class="fw-semibold">{{ a.assunto }}</div>
+      </div>
+      {% endif %}
+
+      <div class="col-12">
+        <div class="small text-secondary">Relato</div>
+        <div class="border rounded p-3">{{ a.relato|nl2br }}</div>
+      </div>
+
+      {% if a.combinados %}
+      <div class="col-12">
+        <div class="small text-secondary">Combinados</div>
+        <div class="border rounded p-3">{{ a.combinados|nl2br }}</div>
+      </div>
+      {% endif %}
+
+      {% if a.retorno_previsto %}
+      <div class="col-md-6">
+        <div class="small text-secondary">Retorno previsto</div>
+        <div class="fw-semibold">
+          {{ a.retorno_em.strftime('%d/%m/%Y %H:%M') if a.retorno_em else '—' }}
+          <span class="ms-2 badge {{ 'text-bg-success' if a.retorno_realizado else 'text-bg-warning' }}">
+            {{ 'Realizado' if a.retorno_realizado else 'Pendente' }}
+          </span>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if a.reuniao_agendada %}
+      <div class="col-md-6">
+        <div class="small text-secondary">Reunião com responsáveis</div>
+        <div class="fw-semibold">
+          {{ a.reuniao_data.strftime('%d/%m/%Y %H:%M') if a.reuniao_data else '—' }}
+          <span class="ms-2 badge {{ 'text-bg-success' if a.reuniao_realizada else 'text-bg-warning' }}">
+            {{ 'Realizada' if a.reuniao_realizada else 'Pendente' }}
+          </span>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="col-12">
+        <div class="small text-secondary">Registrado por</div>
+        <div class="fw-semibold">{{ a.autor.username }} ({{ a.atendido_por_papel.replace('_',' ').title() }})</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('btn-copy-proto')?.addEventListener('click', async () => {
+    const text = "{{ a.protocolo or '' }}";
+    try {
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById('btn-copy-proto');
+      btn.innerHTML = '<i class="fa-regular fa-circle-check"></i> Copiado';
+      setTimeout(()=>btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copiar', 2000);
+    } catch(e) {}
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,245 @@
+<!-- templates/convocacoes/agenda.html -->
+{% extends "base.html" %}
+{% block title %}Agenda de Convocações – CEF 07{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">
+    <i class="fa-solid fa-calendar-days me-2"></i>Agenda de Convocações
+  </h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('convocacao_form') }}" class="btn btn-success">
+      <i class="fa-solid fa-plus me-1"></i> Nova Convocação
+    </a>
+    <a href="{{ url_for('registros_list', tipo='convocacao') }}" class="btn btn-outline-secondary">
+      <i class="fa-solid fa-table-list me-1"></i> Histórico
+    </a>
+  </div>
+</div>
+
+<!-- Filtros -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form class="row g-3 align-items-end" id="flt-form">
+      <div class="col-md-3">
+        <label class="form-label">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input type="search" class="form-control" id="flt-q" placeholder="Aluno, responsável, motivo, turma...">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="flt-status">
+          <option value="">Todos</option>
+          {% for s in statuses %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">De</label>
+        <input type="date" class="form-control" id="flt-de">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Até</label>
+        <input type="date" class="form-control" id="flt-ate">
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Lista agrupada por dia -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-3"><i class="fa-solid fa-list me-2"></i>Próximas convocações</h2>
+
+        {% if proximas %}
+        <div id="lista-convocacoes">
+          {# Agrupa por data (lado do servidor) #}
+          {% set grupo_atual = None %}
+          {% for c in proximas %}
+            {% set dia = c.datahora.strftime('%Y-%m-%d') %}
+            {% if dia != grupo_atual %}
+              {% if not loop.first %}</div>{% endif %}
+              <div class="mb-3">
+                <div class="fw-bold mb-2">
+                  {{ c.datahora.strftime('%A, %d/%m/%Y')|capitalize }}
+                </div>
+                <div class="list-group">
+              {% set grupo_atual = dia %}
+            {% endif %}
+
+            <a href="{{ url_for('convocacao_view', convocacao_id=c.id) }}"
+               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center conv-item"
+               data-q="{{ (c.aluno.nome ~ ' ' ~ c.turma.nome ~ ' ' ~ c.responsavel.nome ~ ' ' ~ c.motivo)|lower }}"
+               data-status="{{ c.status }}"
+               data-date="{{ c.datahora.strftime('%Y-%m-%d') }}">
+              <div class="me-3">
+                <div class="fw-semibold">{{ c.datahora.strftime('%H:%M') }} · {{ c.aluno.nome }}</div>
+                <div class="small text-secondary">
+                  Resp.: {{ c.responsavel.nome }}
+                  · Turma: {{ c.turma.nome }} ({{ c.turma.turno }})
+                  {% if c.canal_contato %} · Canal: {{ c.canal_contato|title }}{% endif %}
+                </div>
+                <div class="small text-truncate" style="max-width: 520px;">Motivo: {{ c.motivo }}</div>
+              </div>
+              <span class="badge rounded-pill {% if c.status in ['CONFIRMADA','REALIZADA'] %}text-bg-success{% elif c.status == 'REMARCADA' %}text-bg-warning{% elif c.status in ['AUSENTE','CANCELADA'] %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
+                {{ c.status }}
+              </span>
+            </a>
+
+            {% if loop.last %}</div>{% endif %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center text-secondary py-5">
+          <i class="fa-regular fa-calendar-xmark fa-2x mb-2"></i>
+          <p class="mb-0">Nenhuma convocação futura encontrada.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Grade semanal simples -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h6 mb-0"><i class="fa-solid fa-table-cells-large me-2"></i>Visão semanal</h2>
+          <div class="btn-group btn-group-sm" role="group" aria-label="Semana">
+            <button class="btn btn-outline-secondary" id="semana-prev"><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="btn btn-outline-secondary" id="semana-hoje">Hoje</button>
+            <button class="btn btn-outline-secondary" id="semana-next"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+        <div id="grid-semanal" class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead class="table-light" id="grid-head"></thead>
+            <tbody id="grid-body"></tbody>
+          </table>
+        </div>
+        <div class="small text-secondary">
+          Dica: clique em um item na lista à esquerda para abrir o detalhe e atualizar o status.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  // ----------- FILTROS (client-side) -----------
+  const qInput = document.getElementById('flt-q');
+  const stSel  = document.getElementById('flt-status');
+  const deInp  = document.getElementById('flt-de');
+  const ateInp = document.getElementById('flt-ate');
+
+  function aplicaFiltros(){
+    const q = (qInput.value || '').toLowerCase();
+    const st = stSel.value;
+    const de = deInp.value;  // YYYY-MM-DD
+    const ate= ateInp.value;
+
+    document.querySelectorAll('#lista-convocacoes .conv-item').forEach(item=>{
+      const t  = item.dataset.q;
+      const s  = item.dataset.status;
+      const dt = item.dataset.date;
+      let ok = true;
+
+      if(q && !t.includes(q)) ok = false;
+      if(st && s !== st) ok = false;
+      if(de && dt < de) ok = false;
+      if(ate && dt > ate) ok = false;
+
+      item.style.display = ok ? '' : 'none';
+    });
+  }
+
+  [qInput, stSel, deInp, ateInp].forEach(el => el?.addEventListener('input', aplicaFiltros));
+  // ----------- /FILTROS -----------
+
+  // ----------- GRADE SEMANAL (visual simples) -----------
+  // Constrói uma grade de 7 dias (hoje -> +6) em intervalos de 1h, 08:00-18:00
+  const head = document.getElementById('grid-head');
+  const body = document.getElementById('grid-body');
+  const btnPrev = document.getElementById('semana-prev');
+  const btnHoje = document.getElementById('semana-hoje');
+  const btnNext = document.getElementById('semana-next');
+
+  // Extrai convocações (somente as visíveis inicialmente do servidor)
+  const convocs = Array.from(document.querySelectorAll('#lista-convocacoes .conv-item')).map(a=>{
+    const href = a.getAttribute('href');
+    const text = a.querySelector('.fw-semibold').innerText; // "HH:MM · Nome"
+    const info = a.querySelector('.text-secondary').innerText; // "Resp.: ... · Turma..."
+    const status = a.querySelector('.badge').innerText.trim();
+    // Recupera data completa pela linha acima (o grupo por dia está no heading, então usamos dataset-date + hora no texto)
+    const dt = a.dataset.date; // YYYY-MM-DD
+    const hora = (text.split('·')[0] || '').trim(); // HH:MM
+    return { href, dt, hora, text, info, status };
+  });
+
+  let base = new Date(); // referência da semana
+  base.setHours(0,0,0,0);
+
+  function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+  function fmt(d){ return d.toISOString().slice(0,10); }
+  function labelDia(d){
+    return d.toLocaleDateString('pt-BR', { weekday:'short', day:'2-digit', month:'2-digit' });
+  }
+
+  function desenhaSemana(ref){
+    // Semana começa na segunda-feira da semana que contém "ref"
+    const wd = (ref.getDay() + 6) % 7; // 0 = segunda
+    const start = addDays(ref, -wd);
+    const dias = Array.from({length:7}, (_,i)=> addDays(start, i));
+
+    // Cabeçalho
+    head.innerHTML = `
+      <tr>
+        <th style="width:88px;">Horário</th>
+        ${dias.map(d=>`<th>${labelDia(d)}</th>`).join('')}
+      </tr>
+    `;
+
+    // Linhas por hora (08-18)
+    body.innerHTML = '';
+    for(let h=8; h<=18; h++){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="text-secondary small">${String(h).padStart(2,'0')}:00</td>` +
+        dias.map(d=>`<td data-day="${fmt(d)}" data-hora="${String(h).padStart(2,'0')}"></td>`).join('');
+      body.appendChild(tr);
+    }
+
+    // Posiciona convocações pela hora "inteira"
+    convocs.forEach(c=>{
+      const cel = body.querySelector(`td[data-day="${c.dt}"][data-hora="${c.hora?.slice(0,2)}"]`);
+      if(cel){
+        const a = document.createElement('a');
+        a.href = c.href;
+        a.className = 'badge rounded-pill d-block text-truncate ' + (
+          (c.status==='CONFIRMADA' || c.status==='REALIZADA') ? 'text-bg-success' :
+          (c.status==='REMARCADA') ? 'text-bg-warning' :
+          (c.status==='AUSENTE' || c.status==='CANCELADA') ? 'text-bg-danger' : 'text-bg-secondary'
+        );
+        a.title = c.text + ' – ' + c.info;
+        a.textContent = c.text.replace('·', '—');
+        cel.appendChild(a);
+      }
+    });
+  }
+
+  btnPrev?.addEventListener('click', ()=>{ base = addDays(base, -7); desenhaSemana(base); });
+  btnHoje?.addEventListener('click', ()=>{ base = new Date(); base.setHours(0,0,0,0); desenhaSemana(base); });
+  btnNext?.addEventListener('click', ()=>{ base = addDays(base, +7); desenhaSemana(base); });
+
+  // Inicializa
+  desenhaSemana(base);
+})();
+</script>
+{% endblock %}

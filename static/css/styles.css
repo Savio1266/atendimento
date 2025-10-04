@@ -1,0 +1,284 @@
+/* static/css/styles.css */
+/* ==========================================================================
+   Tema CEF 07 – Ajustes finos sobre Bootstrap 5
+   - Paleta suave
+   - Cards com sombras leves e hover
+   - Botões arredondados e foco visível
+   - Tabelas e formulários mais legíveis
+   - Utilitários e responsividade
+   ========================================================================== */
+
+:root{
+  /* Paleta base */
+  --cef-primary: #1f6feb; /* azul moderno */
+  --cef-primary-600:#205ec7;
+  --cef-success: #17a34a;
+  --cef-danger:  #d64545;
+  --cef-warning: #e0a800;
+  --cef-muted:   #6c757d;
+  --cef-bg:      #f6f8fa;
+  --cef-card:    #ffffff;
+  --cef-border:  #e5e7eb;
+
+  /* Sombras e raios */
+  --cef-radius:  0.9rem;
+  --cef-shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+  --cef-shadow:    0 6px 16px rgba(16,24,40,.08);
+  --cef-shadow-lg: 0 14px 28px rgba(16,24,40,.12);
+
+  /* Tipografia */
+  --cef-h: 600;
+  --cef-fw: 500;
+}
+
+/* Base */
+html, body{
+  background: var(--cef-bg);
+}
+body{
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Links */
+a{
+  text-decoration: none;
+}
+a:hover{
+  text-decoration: underline;
+}
+
+/* Cabeçalhos */
+h1,h2,h3,h4,h5{
+  font-weight: var(--cef-h);
+  letter-spacing: .2px;
+}
+
+/* Navbar (se existir) */
+.navbar{
+  border-bottom: 1px solid var(--cef-border);
+  background: #fff;
+}
+
+/* Cards */
+.card{
+  border: 1px solid var(--cef-border);
+  border-radius: var(--cef-radius);
+  box-shadow: var(--cef-shadow-sm);
+  background: var(--cef-card);
+}
+.card:hover{
+  box-shadow: var(--cef-shadow);
+  transition: box-shadow .2s ease, transform .06s ease;
+}
+.card .card-header{
+  border-bottom: 1px solid var(--cef-border);
+  background: #fff;
+}
+
+/* Botões */
+.btn{
+  border-radius: .8rem;
+  font-weight: var(--cef-fw);
+  letter-spacing: .2px;
+}
+.btn-primary{
+  background: var(--cef-primary);
+  border-color: var(--cef-primary);
+}
+.btn-primary:hover{
+  background: var(--cef-primary-600);
+  border-color: var(--cef-primary-600);
+}
+.btn-outline-secondary{
+  border-color: var(--cef-border);
+  color: #111827;
+}
+.btn-outline-secondary:hover{
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+.btn-danger{
+  background: var(--cef-danger);
+  border-color: var(--cef-danger);
+}
+.btn-success{
+  background: var(--cef-success);
+  border-color: var(--cef-success);
+}
+
+/* Inputs/Forms */
+.form-control, .form-select{
+  border-radius: .7rem;
+  border-color: var(--cef-border);
+}
+.form-control:focus, .form-select:focus{
+  border-color: var(--cef-primary);
+  box-shadow: 0 0 0 .2rem rgba(31,111,235,.15);
+}
+.input-group-text{
+  border-color: var(--cef-border);
+  background: #fff;
+}
+
+/* Check / Radio */
+.form-check-input:focus{
+  box-shadow: 0 0 0 .2rem rgba(31,111,235,.15);
+}
+.form-check-input:checked{
+  background-color: var(--cef-primary);
+  border-color: var(--cef-primary);
+}
+
+/* Badges finas e sutis */
+.badge{
+  border-radius: 999px;
+  font-weight: 600;
+  padding: .45em .7em;
+}
+
+/* Tabelas */
+.table{
+  --bs-table-striped-bg: #f9fafb;
+  --bs-table-hover-bg: #f3f4f6;
+  border-color: var(--cef-border);
+}
+.table thead th{
+  border-bottom: 1px solid var(--cef-border);
+  text-transform: none;
+  font-weight: 600;
+}
+.table td, .table th{
+  vertical-align: middle;
+}
+.table-hover>tbody>tr:hover>*{
+  background-color: #f8fafc !important;
+}
+
+/* List group (agenda/listas) */
+.list-group-item{
+  border-color: var(--cef-border);
+  border-left: 3px solid transparent;
+  transition: background .15s ease, border-left-color .15s ease;
+}
+.list-group-item:hover{
+  background: #f9fafb;
+  border-left-color: var(--cef-primary);
+}
+
+/* Paginação */
+.pagination .page-link{
+  border-color: var(--cef-border);
+  color: #111827;
+}
+.pagination .page-link:hover{
+  background: #eef2ff;
+  border-color: #dbeafe;
+}
+.pagination .active .page-link{
+  background: var(--cef-primary);
+  border-color: var(--cef-primary);
+}
+
+/* Alertas */
+.alert{
+  border-radius: .8rem;
+  border: 1px solid transparent;
+  box-shadow: var(--cef-shadow-sm);
+}
+
+/* Utilitários */
+.object-fit-cover{ object-fit: cover; }
+.rounded-2xl{ border-radius: var(--cef-radius) !important; }
+.shadow-soft{ box-shadow: var(--cef-shadow) !important; }
+.shadow-lg-soft{ box-shadow: var(--cef-shadow-lg) !important; }
+.text-secondary-emphasis{ color: #374151 !important; }
+
+/* Títulos de seção pequenos (usados nos cards de view) */
+.card .small.text-secondary.text-uppercase{
+  letter-spacing: .6px;
+}
+
+/* Gradiente sutil opcional para hero/headers */
+.brand-gradient{
+  background: linear-gradient(135deg, rgba(31,111,235,.08), rgba(23,163,74,.08));
+}
+
+/* Botões menores consistentes */
+.btn-sm{
+  padding: .3rem .65rem;
+  border-radius: .65rem;
+}
+
+/* Campos desabilitados mais legíveis */
+.form-control:disabled, .form-select:disabled{
+  background: #f9fafb;
+  color: #6b7280;
+}
+
+/* Placeholders mais visíveis */
+::placeholder{
+  color: #9ca3af !important;
+}
+
+/* Estados sutis */
+.text-danger-soft{ color: var(--cef-danger); }
+.text-success-soft{ color: var(--cef-success); }
+
+/* Footer/rodapés de cartões */
+.card .card-footer{
+  background: #fff;
+  border-top: 1px solid var(--cef-border);
+}
+
+/* Responsividade e ajustes finos */
+@media (max-width: 992px){
+  .table-responsive .btn{
+    margin-bottom: .25rem;
+  }
+}
+@media (max-width: 576px){
+  h1.h4{
+    font-size: 1.1rem;
+  }
+  .input-group-text{
+    padding: .375rem .5rem;
+  }
+}
+
+/* Impressão (DOCX previews, se necessário) */
+@media print{
+  .btn, .navbar, .pagination, .alert { display: none !important; }
+  .card{ box-shadow: none !important; border: 1px solid #ddd; }
+  body{ background: #fff; }
+}
+
+/* Estados de agenda por status (convocações) – mapeados aos badges */
+.badge.text-bg-success{ background-color: #16a34a !important; }
+.badge.text-bg-warning{ background-color: #f59e0b !important; color:#111827 !important; }
+.badge.text-bg-danger{  background-color: #ef4444 !important; }
+.badge.text-bg-secondary{ background-color: #6b7280 !important; }
+
+/* Campos de seleção “ocupados” (carregando) */
+select:disabled{
+  cursor: not-allowed;
+  opacity: .85;
+}
+
+/* Títulos das tabelas fixos (em tabelas altas) */
+.table-sticky-head thead th{
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+
+/* Tooltip/popover (se usados) */
+.tooltip-inner{
+  border-radius: .5rem;
+}
+
+/* Form de filtros: empacotar melhor em telas pequenas */
+#flt-form .form-label{
+  margin-bottom: .25rem;
+}

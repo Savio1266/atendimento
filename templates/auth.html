@@ -1,0 +1,158 @@
+<!-- templates/auth.html -->
+{% extends "base.html" %}
+{% block title %}Entrar ou Cadastrar – CEF 07{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 980px;">
+  <div class="row justify-content-center">
+    <div class="col-12">
+      <div class="card border-0 shadow-soft brand-gradient mb-4">
+        <div class="card-body p-4 p-md-5">
+          <div class="row g-4 align-items-center">
+            <!-- Lado esquerdo: marca/descrição -->
+            <div class="col-lg-5 text-center text-lg-start">
+              <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="Logo CEF 07" class="rounded-2xl shadow-soft mb-3" style="width:120px;height:120px;object-fit:cover;">
+              <h1 class="h4 mb-2">CEF 07</h1>
+              <div class="text-secondary">Registros &amp; Acompanhamento</div>
+              <hr class="my-4 d-lg-none">
+              <ul class="small text-secondary mb-0">
+                <li>Somente perfis autorizados podem acessar.</li>
+                <li>Após o cadastro, aguarde aprovação.</li>
+                <li>Em caso de dúvida, contate a equipe gestora.</li>
+              </ul>
+            </div>
+
+            <!-- Lado direito: forms -->
+            <div class="col-lg-7">
+              <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                  <!-- Abas Entrar / Cadastrar -->
+                  <ul class="nav nav-pills mb-3" id="authTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link active" id="tab-login" data-bs-toggle="pill" data-bs-target="#pane-login" type="button" role="tab">
+                        <i class="fa-solid fa-right-to-bracket me-1"></i> Entrar
+                      </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                      <button class="nav-link" id="tab-register" data-bs-toggle="pill" data-bs-target="#pane-register" type="button" role="tab">
+                        <i class="fa-solid fa-user-plus me-1"></i> Cadastrar
+                      </button>
+                    </li>
+                  </ul>
+
+                  <div class="tab-content">
+                    <!-- LOGIN -->
+                    <div class="tab-pane fade show active" id="pane-login" role="tabpanel" aria-labelledby="tab-login">
+                      <form method="post" action="{{ url_for('login') }}" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                          <label class="form-label">Usuário</label>
+                          <input type="text" class="form-control" name="username" placeholder="Seu usuário" required autofocus>
+                          <div class="invalid-feedback">Informe seu usuário.</div>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label">Senha</label>
+                          <div class="input-group">
+                            <input type="password" class="form-control" name="password" placeholder="Sua senha" required id="login-pass">
+                            <button class="btn btn-outline-secondary" type="button" aria-label="Mostrar senha" data-toggle-pass="#login-pass">
+                              <i class="fa-regular fa-eye"></i>
+                            </button>
+                            <div class="invalid-feedback">Informe sua senha.</div>
+                          </div>
+                        </div>
+
+                        <div class="d-grid">
+                          <button class="btn btn-primary" type="submit" data-loading="Entrando...">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Entrar
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+
+                    <!-- CADASTRO -->
+                    <div class="tab-pane fade" id="pane-register" role="tabpanel" aria-labelledby="tab-register">
+                      <form method="post" action="{{ url_for('register') }}" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                          <label class="form-label">Usuário</label>
+                          <input type="text" class="form-control" name="username" placeholder="Crie um usuário" required>
+                          <div class="invalid-feedback">Informe um usuário.</div>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Senha</label>
+                          <div class="input-group">
+                            <input type="password" class="form-control" name="password" placeholder="Crie uma senha" required id="reg-pass">
+                            <button class="btn btn-outline-secondary" type="button" aria-label="Mostrar senha" data-toggle-pass="#reg-pass">
+                              <i class="fa-regular fa-eye"></i>
+                            </button>
+                            <div class="invalid-feedback">Informe uma senha.</div>
+                          </div>
+                          <div class="form-text">A senha será validada pelo moderador durante a aprovação.</div>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label">Perfil</label>
+                          <select class="form-select" name="role" required>
+                            <option value="" selected disabled>Selecione</option>
+                            {% for r in roles %}
+                              <option value="{{ r }}">{{ r.replace('_',' ').title() }}</option>
+                            {% endfor %}
+                          </select>
+                          <div class="invalid-feedback">Selecione um perfil.</div>
+                        </div>
+
+                        <div class="alert alert-info small" role="alert">
+                          Após o cadastro, aguarde a <strong>aprovação do moderador</strong>. Você receberá acesso quando for aprovado.
+                        </div>
+
+                        <div class="d-grid">
+                          <button class="btn btn-success" type="submit" data-loading="Cadastrando...">
+                            <i class="fa-solid fa-user-plus me-1"></i> Cadastrar
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="small text-secondary mt-3">
+                Dica: use um usuário identificável (ex.: <em>nome.sobrenome</em>).
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="col-12">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} mb-2">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Mostrar/ocultar senha (sem dependências)
+  document.querySelectorAll('[data-toggle-pass]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const sel = btn.getAttribute('data-toggle-pass');
+      const input = document.querySelector(sel);
+      if(!input) return;
+      const isPwd = input.getAttribute('type') === 'password';
+      input.setAttribute('type', isPwd ? 'text' : 'password');
+      btn.querySelector('i')?.classList.toggle('fa-eye');
+      btn.querySelector('i')?.classList.toggle('fa-eye-slash');
+    });
+  });
+</script>
+{% endblock %}

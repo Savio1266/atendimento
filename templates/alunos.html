@@ -1,0 +1,123 @@
+<!-- templates/alunos.html -->
+{% extends "base.html" %}
+{% block title %}Alunos – CEF 07{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><i class="fa-solid fa-user-graduate me-2"></i>Alunos</h1>
+</div>
+
+<div class="row g-4">
+  <!-- Cadastro múltiplo -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Cadastrar múltiplos alunos</h2>
+        <form method="post" action="{{ url_for('alunos') }}" class="needs-validation" novalidate>
+          <div class="mb-3">
+            <label for="turno" class="form-label">Turno</label>
+            <select id="turno" name="turno" class="form-select" required>
+              <option value="" selected disabled>Selecione o turno</option>
+              {% for t in turnos %}
+              <option value="{{ t }}">{{ t.title() }}</option>
+              {% endfor %}
+            </select>
+            <div class="invalid-feedback">Selecione o turno.</div>
+          </div>
+          <div class="mb-3">
+            <label for="turma" class="form-label">Turma</label>
+            <select id="turma" name="turma_id" class="form-select" required>
+              <option value="" selected disabled>Selecione a turma</option>
+              {% for t in turmas %}
+              <option value="{{ t.id }}">{{ t.nome }} – {{ t.turno }}</option>
+              {% endfor %}
+            </select>
+            <div class="invalid-feedback">Selecione uma turma.</div>
+          </div>
+          <div class="mb-3">
+            <label for="alunos_multiplos" class="form-label">Nomes dos alunos</label>
+            <textarea id="alunos_multiplos" name="alunos_multiplos" class="form-control" rows="6" placeholder="Digite um aluno por linha" required></textarea>
+            <div class="invalid-feedback">Digite pelo menos um nome.</div>
+          </div>
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-plus me-1"></i> Cadastrar alunos
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listagem de alunos -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 mb-0">Alunos cadastrados</h2>
+          <div class="input-group input-group-sm" style="max-width: 260px;">
+            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="search" class="form-control" placeholder="Filtrar por nome/turma" id="flt-alunos">
+          </div>
+        </div>
+
+        {% if alunos %}
+        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+          <table class="table align-middle table-hover" id="tbl-alunos">
+            <thead class="table-light">
+              <tr>
+                <th>Nome</th>
+                <th>Turma</th>
+                <th>Turno</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in alunos %}
+              <tr>
+                <td class="fw-semibold">{{ a.nome }}</td>
+                <td>{{ a.turma.nome if a.turma else '' }}</td>
+                <td><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ a.turno }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center text-secondary py-5">
+          <i class="fa-regular fa-folder-open fa-2x mb-2"></i>
+          <p class="mb-0">Nenhum aluno cadastrado.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Validação Bootstrap
+  (function () {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+
+  // Filtro rápido de alunos
+  document.getElementById('flt-alunos')?.addEventListener('input', function() {
+    const term = this.value.toLowerCase();
+    document.querySelectorAll('#tbl-alunos tbody tr').forEach(tr => {
+      const nome = tr.children[0].innerText.toLowerCase();
+      const turma = tr.children[1].innerText.toLowerCase();
+      const turno = tr.children[2].innerText.toLowerCase();
+      tr.style.display = (nome.includes(term) || turma.includes(term) || turno.includes(term)) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

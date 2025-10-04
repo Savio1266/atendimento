@@ -1,0 +1,85 @@
+<!-- templates/excluir.html -->
+{% extends "base.html" %}
+{% block title %}Excluir – CEF 07{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3"><i class="fa-solid fa-trash-can me-2"></i>Excluir cadastro/registro</h1>
+<p class="text-secondary small">
+  Selecione a categoria e informe o <strong>ID</strong>. Quando houver dependências, marque a opção de apagar relacionados.
+</p>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <form method="get" action="{{ url_for('excluir_ui') }}" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Categoria</label>
+        <select class="form-select" name="categoria" required>
+          <option value="" disabled selected>Escolha</option>
+          {% for c in categorias %}
+          <option value="{{ c }}" {{ 'selected' if c == cat else '' }}>{{ c.replace('_',' ') }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">ID</label>
+        <input type="number" class="form-control" name="id" value="{{ item_id or '' }}" placeholder="Ex.: 12" min="1">
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-outline-primary" type="submit">
+          <i class="fa-solid fa-magnifying-glass me-1"></i> Pré-visualizar
+        </button>
+      </div>
+    </form>
+
+    {% if cat and item_id %}
+    <hr class="my-4">
+    <h2 class="h6 text-uppercase text-secondary mb-3">Resumo</h2>
+
+    {% if resumo %}
+      <div class="row g-3">
+        {% for k, v in resumo.items() %}
+        <div class="col-md-4">
+          <div class="small text-secondary">{{ k|replace('_',' ')|title }}</div>
+          <div class="fw-semibold">{{ v }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-secondary">Item não encontrado.</div>
+    {% endif %}
+
+    {% if rels %}
+    <div class="alert alert-warning mt-3">
+      <i class="fa-solid fa-link me-1"></i> Dependências detectadas:
+      <ul class="mb-0">
+        {% for k, v in rels.items() %}
+          <li>{{ k|replace('_',' ') }}: <strong>{{ v }}</strong></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('excluir_exec') }}" class="mt-3">
+      <input type="hidden" name="categoria" value="{{ cat }}">
+      <input type="hidden" name="id" value="{{ item_id }}">
+      {% if rels %}
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="apagar_relacionados" name="apagar_relacionados">
+        <label class="form-check-label" for="apagar_relacionados">
+          Apagar relacionados (atenção: ação irreversível)
+        </label>
+      </div>
+      {% endif %}
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('excluir_ui') }}" class="btn btn-outline-secondary">
+          <i class="fa-solid fa-arrow-left-long me-1"></i> Cancelar
+        </a>
+        <button class="btn btn-danger" {% if not resumo %}disabled{% endif %} onclick="return confirm('Confirma a exclusão definitiva?')">
+          <i class="fa-solid fa-trash-can me-1"></i> Excluir
+        </button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

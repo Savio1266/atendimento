@@ -1,0 +1,272 @@
+<!-- templates/responsaveis.html -->
+{% extends "base.html" %}
+{% block title %}Responsáveis – CEF 07{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><i class="fa-solid fa-users me-2"></i>Responsáveis</h1>
+</div>
+
+<div class="row g-4">
+  <!-- Cadastro de responsável -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 mb-3">Cadastrar responsável</h2>
+        <form method="post" action="{{ url_for('responsaveis') }}" class="needs-validation" novalidate>
+          <div class="mb-3">
+            <label for="nome" class="form-label">Nome</label>
+            <input id="nome" name="nome" type="text" class="form-control" required placeholder="Ex.: Maria de Souza">
+            <div class="invalid-feedback">Informe o nome.</div>
+          </div>
+          <div class="mb-3">
+            <label for="parentesco" class="form-label">Parentesco</label>
+            <input id="parentesco" name="parentesco" type="text" class="form-control" placeholder="Mãe, Pai, Avó...">
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="telefone1" class="form-label">Telefone 1</label>
+              <input id="telefone1" name="telefone1" type="tel" class="form-control" placeholder="(61) 9xxxx-xxxx">
+            </div>
+            <div class="col-md-6">
+              <label for="telefone2" class="form-label">Telefone 2</label>
+              <input id="telefone2" name="telefone2" type="tel" class="form-control" placeholder="Opcional">
+            </div>
+          </div>
+          <div class="mt-3 mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input id="email" name="email" type="email" class="form-control" placeholder="email@exemplo.com">
+          </div>
+          <button class="btn btn-success" type="submit">
+            <i class="fa-solid fa-user-plus me-1"></i> Salvar responsável
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista e vínculos -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 mb-0">Responsáveis cadastrados</h2>
+          <div class="input-group input-group-sm" style="max-width: 300px;">
+            <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="search" class="form-control" placeholder="Filtrar por nome/e-mail/telefone" id="flt-resp">
+          </div>
+        </div>
+
+        {% if responsaveis %}
+        <div class="table-responsive" style="max-height: 460px; overflow-y: auto;">
+          <table class="table align-middle table-hover" id="tbl-resp">
+            <thead class="table-light">
+              <tr>
+                <th>Nome</th>
+                <th>Contatos</th>
+                <th style="width: 170px;" class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in responsaveis %}
+              <tr>
+                <td class="fw-semibold">
+                  {{ r.nome }}
+                  {% if r.parentesco %}<div class="small text-secondary">{{ r.parentesco }}</div>{% endif %}
+                </td>
+                <td class="small">
+                  {% if r.telefone1 %}<div><i class="fa-solid fa-phone me-1"></i>{{ r.telefone1 }}</div>{% endif %}
+                  {% if r.telefone2 %}<div><i class="fa-solid fa-phone me-1"></i>{{ r.telefone2 }}</div>{% endif %}
+                  {% if r.email %}<div><i class="fa-solid fa-envelope me-1"></i>{{ r.email }}</div>{% endif %}
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalVinculo"
+                          data-resp-id="{{ r.id }}" data-resp-nome="{{ r.nome }}">
+                    <i class="fa-solid fa-link me-1"></i> Vincular a aluno
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center text-secondary py-5">
+          <i class="fa-regular fa-folder-open fa-2x mb-2"></i>
+          <p class="mb-0">Nenhum responsável cadastrado.</p>
+        </div>
+        {% endif %}
+
+        <hr class="my-4">
+        <h2 class="h6 mb-2">Alunos (referência rápida)</h2>
+        <div class="small text-secondary mb-2">Use esta lista para localizar IDs e turmas rapidamente ao vincular.</div>
+        {% if alunos %}
+        <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+          <table class="table table-sm align-middle table-hover">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Aluno</th>
+                <th>Turma</th>
+                <th>Turno</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in alunos %}
+              <tr>
+                <td>{{ a.id }}</td>
+                <td>{{ a.nome }}</td>
+                <td>{{ a.turma.nome if a.turma else '' }}</td>
+                <td>{{ a.turno }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-secondary small">Nenhum aluno cadastrado.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de vínculo -->
+<div class="modal fade" id="modalVinculo" tabindex="-1" aria-labelledby="modalVinculoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalVinculoLabel"><i class="fa-solid fa-link me-2"></i>Vincular responsável a aluno</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <form method="post" action="{{ url_for('vincular_responsavel') }}" class="needs-validation" novalidate>
+        <div class="modal-body">
+          <input type="hidden" name="responsavel_id" id="vinc-resp-id">
+          <div class="mb-3">
+            <label class="form-label">Responsável</label>
+            <input type="text" class="form-control" id="vinc-resp-nome" readonly>
+          </div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label">Turno</label>
+              <select id="vinc-turno" class="form-select" required>
+                <option value="" selected disabled>Escolha</option>
+                <option value="MATUTINO">MATUTINO</option>
+                <option value="VESPERTINO">VESPERTINO</option>
+              </select>
+              <div class="invalid-feedback">Selecione o turno.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Turma</label>
+              <select id="vinc-turma" class="form-select" required>
+                <option value="" selected disabled>Selecione o turno primeiro</option>
+              </select>
+              <div class="invalid-feedback">Selecione a turma.</div>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label">Aluno</label>
+            <select id="vinc-aluno" name="aluno_id" class="form-select" required>
+              <option value="" selected disabled>Selecione a turma primeiro</option>
+            </select>
+            <div class="invalid-feedback">Selecione o aluno.</div>
+          </div>
+
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" value="on" id="vinc-principal" name="principal">
+            <label class="form-check-label" for="vinc-principal">Responsável principal</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" type="submit">
+            <i class="fa-solid fa-paperclip me-1"></i> Salvar vínculo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Validação Bootstrap
+  (() => {
+    'use strict';
+    document.querySelectorAll('.needs-validation').forEach(form => {
+      form.addEventListener('submit', e => {
+        if (!form.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+
+  // Filtro rápido na tabela de responsáveis
+  document.getElementById('flt-resp')?.addEventListener('input', function() {
+    const term = this.value.toLowerCase();
+    document.querySelectorAll('#tbl-resp tbody tr').forEach(tr => {
+      const nome = tr.children[0].innerText.toLowerCase();
+      const contatos = tr.children[1].innerText.toLowerCase();
+      tr.style.display = (nome.includes(term) || contatos.includes(term)) ? '' : 'none';
+    });
+  });
+
+  // Ao abrir o modal, injeta dados e limpa selects
+  const modal = document.getElementById('modalVinculo');
+  modal?.addEventListener('show.bs.modal', event => {
+    const btn = event.relatedTarget;
+    const respId = btn.getAttribute('data-resp-id');
+    const respNome = btn.getAttribute('data-resp-nome');
+    document.getElementById('vinc-resp-id').value = respId;
+    document.getElementById('vinc-resp-nome').value = respNome;
+
+    document.getElementById('vinc-turno').value = '';
+    const turmaSel = document.getElementById('vinc-turma');
+    const alunoSel = document.getElementById('vinc-aluno');
+    turmaSel.innerHTML = '<option value="" selected disabled>Selecione o turno primeiro</option>';
+    alunoSel.innerHTML = '<option value="" selected disabled>Selecione a turma primeiro</option>';
+  });
+
+  // Carrega turmas por turno
+  document.getElementById('vinc-turno')?.addEventListener('change', async function() {
+    const turno = this.value;
+    const turmaSel = document.getElementById('vinc-turma');
+    const alunoSel = document.getElementById('vinc-aluno');
+    turmaSel.innerHTML = '<option value="" selected disabled>Carregando...</option>';
+    alunoSel.innerHTML = '<option value="" selected disabled>Selecione a turma primeiro</option>';
+
+    try {
+      const res = await fetch(`{{ url_for('api_turmas') }}?turno=${encodeURIComponent(turno)}`);
+      const turmas = await res.json();
+      turmaSel.innerHTML = '<option value="" selected disabled>Selecione</option>';
+      turmas.forEach(t => {
+        turmaSel.insertAdjacentHTML('beforeend', `<option value="${t.id}">${t.nome} – ${t.turno}</option>`);
+      });
+    } catch (e) {
+      turmaSel.innerHTML = '<option value="" selected disabled>Erro ao carregar</option>';
+      console.error(e);
+    }
+  });
+
+  // Carrega alunos por turma
+  document.getElementById('vinc-turma')?.addEventListener('change', async function() {
+    const turmaId = this.value;
+    const alunoSel = document.getElementById('vinc-aluno');
+    alunoSel.innerHTML = '<option value="" selected disabled>Carregando...</option>';
+
+    try {
+      const res = await fetch(`{{ url_for('api_alunos') }}?turma_id=${encodeURIComponent(turmaId)}`);
+      const alunos = await res.json();
+      alunoSel.innerHTML = '<option value="" selected disabled>Selecione</option>';
+      alunos.forEach(a => {
+        alunoSel.insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nome}</option>`);
+      });
+    } catch (e) {
+      alunoSel.innerHTML = '<option value="" selected disabled>Erro ao carregar</option>';
+      console.error(e);
+    }
+  });
+</script>
+{% endblock %}

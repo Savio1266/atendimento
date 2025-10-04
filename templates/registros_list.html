@@ -1,0 +1,295 @@
+<!-- templates/registros_list.html -->
+{% extends "base.html" %}
+{% block title %}Histórico de Registros – CEF 07{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><i class="fa-solid fa-table-list me-2"></i>Histórico de Registros</h1>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fa-solid fa-house me-1"></i> Início
+  </a>
+</div>
+
+<!-- Filtros -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form class="row g-3 align-items-end" method="get" action="{{ url_for('registros_list') }}" id="flt-form">
+      <!-- Tipo / Perfil -->
+      <div class="col-md-3">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" name="tipo">
+          <option value="" {% if not filtros.tipo %}selected{% endif %}>Todos</option>
+          <option value="atendimento" {% if filtros.tipo == 'atendimento' %}selected{% endif %}>Atendimentos</option>
+          <option value="ocorrencia" {% if filtros.tipo == 'ocorrencia' %}selected{% endif %}>Ocorrências</option>
+          <option value="convocacao" {% if filtros.tipo == 'convocacao' %}selected{% endif %}>Convocações</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Perfil do autor</label>
+        <select class="form-select" name="perfil">
+          <option value="" {% if not filtros.perfil %}selected{% endif %}>Todos</option>
+          {% for r in roles if r != 'MODERADOR' %}
+          <option value="{{ r }}" {% if filtros.perfil == r %}selected{% endif %}>{{ r.replace('_',' ').title() }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Turno / Turma / Aluno -->
+      <div class="col-md-2">
+        <label class="form-label">Turno</label>
+        <select class="form-select" id="flt-turno" name="turno">
+          <option value="" {% if not filtros.turno %}selected{% endif %}>Todos</option>
+          {% for t in turnos %}
+          <option value="{{ t }}" {% if filtros.turno == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Turma</label>
+        <select class="form-select" id="flt-turma" name="turma_id">
+          <option value="" {% if not filtros.turma_id %}selected{% endif %}>Todas</option>
+          {# será preenchido via JS quando turno for escolhido #}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Aluno(a)</label>
+        <select class="form-select" id="flt-aluno" name="aluno_id">
+          <option value="" {% if not filtros.aluno_id %}selected{% endif %}>Todos</option>
+          {# será preenchido via JS quando turma for escolhida #}
+        </select>
+      </div>
+
+      <!-- Responsável / Autor ID -->
+      <div class="col-md-3">
+        <label class="form-label">Responsável (nome contém)</label>
+        <input type="text" class="form-control" name="responsavel" value="{{ filtros.responsavel or '' }}" placeholder="Ex.: Maria, João...">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Autor (ID) <span class="text-secondary small">(opcional)</span></label>
+        <input type="number" class="form-control" name="autor_id" value="{{ filtros.autor_id or '' }}" min="1">
+      </div>
+
+      <!-- Período -->
+      <div class="col-md-2">
+        <label class="form-label">Data de</label>
+        <input type="date" class="form-control" name="data_de" value="{{ filtros.data_de or '' }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Até</label>
+        <input type="date" class="form-control" name="data_ate" value="{{ filtros.data_ate or '' }}">
+      </div>
+
+      <!-- Texto livre -->
+      <div class="col-md-3">
+        <label class="form-label">Texto livre</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input type="search" class="form-control" name="q" value="{{ filtros.q or '' }}" placeholder="Assunto/relato/descrição/motivo...">
+        </div>
+      </div>
+
+      <!-- Ações -->
+      <div class="col-md-12 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <label class="form-label mb-0">Itens por página</label>
+          <select class="form-select form-select-sm" name="per_page" style="width: auto;">
+            {% for n in [10,20,30,50,100] %}
+            <option value="{{ n }}" {% if per_page == n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('registros_list') }}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-eraser me-1"></i> Limpar
+          </a>
+          <button class="btn btn-primary">
+            <i class="fa-solid fa-filter me-1"></i> Aplicar filtros
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Lista -->
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 mb-0">Resultados</h2>
+      <span class="text-secondary small">{{ total }} registro(s)</span>
+    </div>
+
+    {% if registros %}
+    <div class="table-responsive">
+      <table class="table align-middle table-hover">
+        <thead class="table-light">
+          <tr>
+            <th style="width:120px;">Data</th>
+            <th>Tipo</th>
+            <th>Aluno</th>
+            <th>Turma/Turno</th>
+            <th>Responsável</th>
+            <th>Autor</th>
+            <th>Resumo</th>
+            <th style="width:150px;" class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in registros %}
+          <tr>
+            <td class="text-nowrap">{{ r.data.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>
+              <span class="badge rounded-pill
+                {% if r.tipo == 'atendimento' %}text-bg-primary
+                {% elif r.tipo == 'ocorrencia' %}text-bg-danger
+                {% else %}text-bg-success{% endif %}">
+                {{ r.tipo.title() }}
+              </span>
+            </td>
+            <td class="fw-semibold">{{ r.aluno }}</td>
+            <td>
+              {{ r.turma }}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">{{ r.turno }}</span>
+            </td>
+            <td>{{ r.responsavel or '—' }}</td>
+            <td>
+              {{ r.autor }}
+              <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">{{ r.perfil.replace('_',' ').title() }}</span>
+            </td>
+            <td class="small text-secondary">
+              {% if r.assunto %}<span class="fw-semibold">{{ r.assunto }}</span> — {% endif %}
+              {{ r.texto }}
+            </td>
+            <td class="text-end">
+              <a href="{{ r.url }}" class="btn btn-outline-primary btn-sm">
+                <i class="fa-solid fa-eye me-1"></i> Ver
+              </a>
+              {% if r.docx %}
+              <a href="{{ r.docx }}" class="btn btn-primary btn-sm ms-1">
+                <i class="fa-solid fa-file-word me-1"></i> DOCX
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginação -->
+    {% set last_page = (total // per_page) + (1 if total % per_page else 0) %}
+    {% if last_page > 1 %}
+    <nav class="mt-3">
+      <ul class="pagination pagination-sm mb-0">
+        {% set qargs = request.args.to_dict() %}
+        {% set prev = page - 1 if page > 1 else 1 %}
+        {% set next = page + 1 if page < last_page else last_page %}
+        {% set _ = qargs.update({'page':1}) %}
+        <li class="page-item {% if page==1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('registros_list', **qargs) }}">&laquo;</a>
+        </li>
+        {% set _ = qargs.update({'page':prev}) %}
+        <li class="page-item {% if page==1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('registros_list', **qargs) }}">Anterior</a>
+        </li>
+
+        {# páginas vizinhas #}
+        {% for p in range(max(1, page-2), min(last_page, page+2)+1) %}
+          {% set _ = qargs.update({'page':p}) %}
+          <li class="page-item {% if p==page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('registros_list', **qargs) }}">{{ p }}</a>
+          </li>
+        {% endfor %}
+
+        {% set _ = qargs.update({'page':next}) %}
+        <li class="page-item {% if page==last_page %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('registros_list', **qargs) }}">Próxima</a>
+        </li>
+        {% set _ = qargs.update({'page':last_page}) %}
+        <li class="page-item {% if page==last_page %}disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('registros_list', **qargs) }}">&raquo;</a>
+        </li>
+      </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center text-secondary py-5">
+      <i class="fa-regular fa-folder-open fa-2x mb-2"></i>
+      <p class="mb-0">Nenhum registro encontrado para os filtros escolhidos.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // --------- Popular Turmas pelo Turno ---------
+  const selTurno = document.getElementById('flt-turno');
+  const selTurma = document.getElementById('flt-turma');
+  const selAluno = document.getElementById('flt-aluno');
+
+  async function carregaTurmas(turno, turmaSelecionada) {
+    selTurma.innerHTML = '<option value="">Carregando...</option>';
+    selAluno.innerHTML = '<option value="">Todos</option>';
+    try {
+      let url = '{{ url_for("api_turmas") }}';
+      if (turno) url += '?turno=' + encodeURIComponent(turno);
+      const res = await fetch(url);
+      const turmas = await res.json();
+      selTurma.innerHTML = '<option value="">Todas</option>';
+      turmas.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.nome} – ${t.turno}`;
+        if (turmaSelecionada && Number(turmaSelecionada) === Number(t.id)) opt.selected = true;
+        selTurma.appendChild(opt);
+      });
+    } catch(e){
+      selTurma.innerHTML = '<option value="">Erro ao carregar</option>';
+      console.error(e);
+    }
+  }
+
+  async function carregaAlunos(turmaId, alunoSelecionado){
+    selAluno.innerHTML = '<option value="">Carregando...</option>';
+    if(!turmaId){ selAluno.innerHTML = '<option value="">Todos</option>'; return; }
+    try {
+      const res = await fetch('{{ url_for("api_alunos") }}?turma_id=' + encodeURIComponent(turmaId));
+      const alunos = await res.json();
+      selAluno.innerHTML = '<option value="">Todos</option>';
+      alunos.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = a.nome;
+        if (alunoSelecionado && Number(alunoSelecionado) === Number(a.id)) opt.selected = true;
+        selAluno.appendChild(opt);
+      });
+    } catch(e){
+      selAluno.innerHTML = '<option value="">Erro ao carregar</option>';
+      console.error(e);
+    }
+  }
+
+  selTurno?.addEventListener('change', () => carregaTurmas(selTurno.value, null));
+  selTurma?.addEventListener('change', () => carregaAlunos(selTurma.value, null));
+
+  // Inicializa selects com filtros atuais (se houver)
+  (function init(){
+    const turnoAtual = '{{ filtros.turno or "" }}';
+    const turmaAtual = '{{ filtros.turma_id or "" }}';
+    const alunoAtual = '{{ filtros.aluno_id or "" }}';
+    if(turnoAtual){
+      carregaTurmas(turnoAtual, turmaAtual).then(()=> {
+        if(turmaAtual) carregaAlunos(turmaAtual, alunoAtual);
+      });
+    } else if (turmaAtual){
+      // quando não veio turno, ainda carregamos turmas (todas)
+      carregaTurmas('', turmaAtual).then(()=> {
+        carregaAlunos(turmaAtual, alunoAtual);
+      });
+    }
+  })();
+</script>
+{% endblock %}

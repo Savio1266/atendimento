@@ -1,0 +1,466 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+{% block title %}Dashboard – CEF 07{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-4"><i class="fa-solid fa-grid-2 me-2"></i>Página inicial</h1>
+
+<!-- Cards de métricas -->
+<div class="row g-3 mb-4" id="metricas-root">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <h6 class="text-secondary mb-1">Atendimentos hoje</h6>
+          <h2 class="fw-bold text-primary mb-0" data-metric="atendimentos_hoje">–</h2>
+        </div>
+        <i class="fa-solid fa-handshake-angle fa-2x text-primary opacity-50 align-self-end"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <h6 class="text-secondary mb-1">Convocações de hoje</h6>
+          <h2 class="fw-bold text-success mb-0" data-metric="convocacoes_hoje">–</h2>
+        </div>
+        <i class="fa-solid fa-bullhorn fa-2x text-success opacity-50 align-self-end"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <h6 class="text-secondary mb-1">Ocorrências no mês</h6>
+          <h2 class="fw-bold text-danger mb-0" data-metric="ocorrencias_mes">–</h2>
+        </div>
+        <i class="fa-solid fa-triangle-exclamation fa-2x text-danger opacity-50 align-self-end"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Atalhos -->
+<h2 class="h5 mb-3">Atalhos rápidos</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <a href="{{ url_for('atendimento_form') }}" class="card border-0 shadow-sm h-100 text-decoration-none">
+      <div class="card-body d-flex align-items-center gap-3">
+        <i class="fa-solid fa-handshake-angle fa-2x text-primary"></i>
+        <div>
+          <div class="fw-bold">Novo Atendimento</div>
+          <small class="text-secondary">Registrar reunião com pais, alunos ou professores</small>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('ocorrencia_form') }}" class="card border-0 shadow-sm h-100 text-decoration-none">
+      <div class="card-body d-flex align-items-center gap-3">
+        <i class="fa-solid fa-triangle-exclamation fa-2x text-danger"></i>
+        <div>
+          <div class="fw-bold">Nova Ocorrência</div>
+          <small class="text-secondary">Registrar ocorrência disciplinar ou administrativa</small>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{{ url_for('convocacao_form') }}" class="card border-0 shadow-sm h-100 text-decoration-none">
+      <div class="card-body d-flex align-items-center gap-3">
+        <i class="fa-solid fa-bullhorn fa-2x text-success"></i>
+        <div>
+          <div class="fw-bold">Nova Convocação</div>
+          <small class="text-secondary">Agendar reunião com responsáveis</small>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- Painel de dados (Turmas / Responsáveis / Equipe) -->
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+
+    <ul class="nav nav-tabs" id="tab-dados" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-turmas" data-bs-toggle="tab" data-bs-target="#pane-turmas" type="button" role="tab">
+          <i class="fa-solid fa-people-roof me-1"></i> Turmas & Alunos
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-responsaveis" data-bs-toggle="tab" data-bs-target="#pane-responsaveis" type="button" role="tab">
+          <i class="fa-solid fa-users me-1"></i> Responsáveis
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-equipe" data-bs-toggle="tab" data-bs-target="#pane-equipe" type="button" role="tab">
+          <i class="fa-solid fa-id-badge me-1"></i> Equipe (Funcionários)
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content pt-3">
+
+      <!-- TURMAS & ALUNOS -->
+      <div class="tab-pane fade show active" id="pane-turmas" role="tabpanel" aria-labelledby="tab-turmas">
+        <div class="row g-3">
+          <!-- Coluna: filtro de turno + turmas -->
+          <div class="col-lg-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h3 class="h6 mb-0">Turmas</h3>
+              <div class="btn-group">
+                <a href="{{ url_for('turmas') }}" class="btn btn-outline-secondary btn-sm">Gerenciar</a>
+              </div>
+            </div>
+            <div class="input-group input-group-sm mb-2">
+              <label class="input-group-text" for="t-turno">Turno</label>
+              <select id="t-turno" class="form-select">
+                <option value="">Todos</option>
+                <option value="MATUTINO">Matutino</option>
+                <option value="VESPERTINO">Vespertino</option>
+              </select>
+            </div>
+            <ul class="list-group" id="t-lista-turmas">
+              <li class="list-group-item small text-secondary">Carregando turmas…</li>
+            </ul>
+          </div>
+
+          <!-- Coluna: alunos da turma -->
+          <div class="col-lg-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h3 class="h6 mb-0">Alunos da turma</h3>
+              <div class="btn-group">
+                <a href="{{ url_for('alunos') }}" class="btn btn-outline-secondary btn-sm">Gerenciar</a>
+              </div>
+            </div>
+            <ul class="list-group" id="t-lista-alunos">
+              <li class="list-group-item small text-secondary">Selecione uma turma à esquerda.</li>
+            </ul>
+          </div>
+
+          <!-- Coluna: responsáveis do aluno -->
+          <div class="col-lg-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h3 class="h6 mb-0">Responsáveis do aluno</h3>
+              <div class="btn-group">
+                <a href="{{ url_for('responsaveis') }}" class="btn btn-outline-secondary btn-sm">Gerenciar</a>
+              </div>
+            </div>
+            <ul class="list-group" id="t-lista-resps">
+              <li class="list-group-item small text-secondary">Selecione um aluno ao centro.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESPONSÁVEIS -->
+      <div class="tab-pane fade" id="pane-responsaveis" role="tabpanel" aria-labelledby="tab-responsaveis">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="input-group">
+              <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+              <input type="search" id="r-busca" class="form-control" placeholder="Buscar por aluno (selecione turno/turma abaixo)">
+            </div>
+            <div class="row g-2 mt-2">
+              <div class="col-6">
+                <select id="r-turno" class="form-select form-select-sm">
+                  <option value="">Turno</option>
+                  <option value="MATUTINO">Matutino</option>
+                  <option value="VESPERTINO">Vespertino</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <select id="r-turma" class="form-select form-select-sm" disabled>
+                  <option value="">Turma</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-2">
+              <select id="r-aluno" class="form-select form-select-sm" disabled>
+                <option value="">Aluno</option>
+              </select>
+            </div>
+            <div class="mt-3 d-grid">
+              <a href="{{ url_for('responsaveis') }}" class="btn btn-outline-secondary btn-sm">
+                Abrir tela de responsáveis
+              </a>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h3 class="h6 mb-0">Responsáveis encontrados</h3>
+              <small class="text-secondary">Fonte: vínculos do aluno selecionado</small>
+            </div>
+            <ul class="list-group" id="r-lista">
+              <li class="list-group-item small text-secondary">Selecione um aluno para listar seus responsáveis.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- EQUIPE -->
+      <div class="tab-pane fade" id="pane-equipe" role="tabpanel" aria-labelledby="tab-equipe">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h3 class="h6 mb-0">Equipe (Funcionários)</h3>
+          {% if current_user.role == 'MODERADOR' %}
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('aprovacoes') }}">
+              <i class="fa-solid fa-user-check me-1"></i> Aprovações
+            </a>
+          {% endif %}
+        </div>
+
+        {% if usuarios is defined and usuarios %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle table-hover">
+            <thead class="table-light">
+              <tr>
+                <th>Usuário</th>
+                <th>Perfil</th>
+                <th>Status</th>
+                <th>Último acesso</th>
+                {% if current_user.role == 'MODERADOR' %}<th class="text-end">Ações</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in usuarios %}
+              <tr>
+                <td class="fw-semibold">{{ u.username }}</td>
+                <td>{{ u.role.replace('_',' ').title() }}</td>
+                <td>
+                  <span class="badge {% if u.status=='APROVADO' %}text-bg-success{% elif u.status=='PENDENTE' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">
+                    {{ u.status.title() }}
+                  </span>
+                </td>
+                <td class="small text-secondary">
+                  {{ u.last_login_at.strftime('%d/%m/%Y %H:%M') if u.last_login_at else '—' }}
+                </td>
+                {% if current_user.role == 'MODERADOR' %}
+                <td class="text-end">
+                  <a href="{{ url_for('aprovacoes') }}" class="btn btn-outline-secondary btn-sm">Gerenciar</a>
+                </td>
+                {% endif %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-0">
+          Esta aba centraliza a equipe. Use <strong>Cadastros</strong> para incluir perfis
+          e, se necessário, <a href="{{ url_for('aprovacoes') }}">Aprovações</a> (moderador).
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<hr class="my-4">
+
+<!-- Histórico -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0"><i class="fa-solid fa-table-list me-2"></i>Histórico de Registros</h2>
+  <a href="{{ url_for('registros_list') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fa-solid fa-arrow-right me-1"></i> Ver tudo
+  </a>
+</div>
+<p class="text-secondary small">Visualize atendimentos, ocorrências e convocações recentes.</p>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// --------- Carregar métricas (já usa main.js se quiser atualizar automático) ---------
+fetch("{{ url_for('metricas') }}")
+  .then(resp => resp.json())
+  .then(data => {
+    document.querySelector('[data-metric="atendimentos_hoje"]').innerText = data.atendimentos_hoje;
+    document.querySelector('[data-metric="convocacoes_hoje"]').innerText = data.convocacoes_hoje;
+    document.querySelector('[data-metric="ocorrencias_mes"]').innerText = data.ocorrencias_mes;
+  })
+  .catch(err => console.error("Erro ao carregar métricas:", err));
+
+// ------------------------------- ABA: TURMAS -------------------------------
+const tTurno = document.getElementById('t-turno');
+const tListaTurmas = document.getElementById('t-lista-turmas');
+const tListaAlunos = document.getElementById('t-lista-alunos');
+const tListaResps  = document.getElementById('t-lista-resps');
+
+async function carregaTurmas(turno){
+  tListaTurmas.innerHTML = '<li class="list-group-item small text-secondary">Carregando…</li>';
+  tListaAlunos.innerHTML = '<li class="list-group-item small text-secondary">Selecione uma turma à esquerda.</li>';
+  tListaResps.innerHTML  = '<li class="list-group-item small text-secondary">Selecione um aluno ao centro.</li>';
+  try{
+    let url = "{{ url_for('api_turmas') }}";
+    if (turno) url += '?turno=' + encodeURIComponent(turno);
+    const turmas = await (await fetch(url)).json();
+    if(!turmas.length){
+      tListaTurmas.innerHTML = '<li class="list-group-item small text-secondary">Nenhuma turma encontrada.</li>';
+      return;
+    }
+    tListaTurmas.innerHTML = '';
+    turmas.forEach(t => {
+      const li = document.createElement('li');
+      li.className = 'list-group-item d-flex justify-content-between align-items-center';
+      li.innerHTML = `
+        <div>
+          <div class="fw-semibold">${t.nome}</div>
+          <div class="small text-secondary">${t.turno}</div>
+        </div>
+        <div class="d-flex gap-1">
+          <form method="post" action="/turmas/${t.id}/excluir" onsubmit="return confirm('Excluir a turma ${t.nome}?');">
+            <button class="btn btn-outline-danger btn-sm" title="Excluir">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </form>
+          <button class="btn btn-primary btn-sm" title="Ver alunos" data-turma="${t.id}">
+            <i class="fa-solid fa-users"></i>
+          </button>
+        </div>`;
+      // carregar alunos ao clicar
+      li.querySelector('button[data-turma]')?.addEventListener('click', ()=>carregaAlunos(t.id, t.nome));
+      tListaTurmas.appendChild(li);
+    });
+  }catch(e){
+    console.error(e);
+    tListaTurmas.innerHTML = '<li class="list-group-item text-danger small">Falha ao carregar turmas.</li>';
+  }
+}
+
+async function carregaAlunos(turmaId, turmaNome){
+  tListaAlunos.innerHTML = '<li class="list-group-item small text-secondary">Carregando alunos…</li>';
+  tListaResps.innerHTML  = '<li class="list-group-item small text-secondary">Selecione um aluno ao centro.</li>';
+  try{
+    const alunos = await (await fetch(`{{ url_for('api_alunos') }}?turma_id=${encodeURIComponent(turmaId)}`)).json();
+    if(!alunos.length){
+      tListaAlunos.innerHTML = '<li class="list-group-item small text-secondary">Nenhum aluno nesta turma.</li>';
+      return;
+    }
+    tListaAlunos.innerHTML = '';
+    alunos.forEach(a=>{
+      const li = document.createElement('li');
+      li.className = 'list-group-item d-flex justify-content-between align-items-center';
+      li.innerHTML = `
+        <div class="fw-semibold">${a.nome}</div>
+        <div class="btn-group">
+          <button class="btn btn-outline-secondary btn-sm" data-aluno="${a.id}" title="Ver responsáveis">
+            <i class="fa-solid fa-user-group"></i>
+          </button>
+        </div>`;
+      li.querySelector('[data-aluno]').addEventListener('click', ()=>carregaResponsaveis(a.id, a.nome, turmaNome));
+      tListaAlunos.appendChild(li);
+    });
+  }catch(e){
+    console.error(e);
+    tListaAlunos.innerHTML = '<li class="list-group-item text-danger small">Falha ao carregar alunos.</li>';
+  }
+}
+
+async function carregaResponsaveis(alunoId, alunoNome, turmaNome){
+  tListaResps.innerHTML = '<li class="list-group-item small text-secondary">Carregando responsáveis…</li>';
+  try{
+    const resps = await (await fetch(`{{ url_for('api_responsaveis') }}?aluno_id=${encodeURIComponent(alunoId)}`)).json();
+    if(!resps.length){
+      tListaResps.innerHTML = `<li class="list-group-item small text-secondary">Nenhum responsável vinculado a <strong>${alunoNome}</strong>.</li>`;
+      return;
+    }
+    tListaResps.innerHTML = '';
+    resps.forEach(r=>{
+      const badge = r.principal ? '<span class="badge text-bg-primary ms-2">Principal</span>' : '';
+      const li = document.createElement('li');
+      li.className = 'list-group-item d-flex justify-content-between align-items-center';
+      li.innerHTML = `
+        <div>
+          <div class="fw-semibold">${r.nome} ${badge}</div>
+          <div class="small text-secondary">${alunoNome} — ${turmaNome}</div>
+        </div>
+        <a href="{{ url_for('responsaveis') }}" class="btn btn-outline-secondary btn-sm" title="Gerenciar">
+          <i class="fa-solid fa-up-right-from-square"></i>
+        </a>`;
+      tListaResps.appendChild(li);
+    });
+  }catch(e){
+    console.error(e);
+    tListaResps.innerHTML = '<li class="list-group-item text-danger small">Falha ao carregar responsáveis.</li>';
+  }
+}
+
+tTurno?.addEventListener('change', ()=>carregaTurmas(tTurno.value));
+carregaTurmas(''); // inicial
+
+// ------------------------------ ABA: RESPONSÁVEIS ------------------------------
+const rTurno = document.getElementById('r-turno');
+const rTurma = document.getElementById('r-turma');
+const rAluno = document.getElementById('r-aluno');
+const rLista = document.getElementById('r-lista');
+
+async function rCarregaTurmas(){
+  rTurma.innerHTML = '<option value="">Carregando…</option>';
+  rTurma.disabled = true; rAluno.disabled = true;
+  try{
+    let url = "{{ url_for('api_turmas') }}";
+    if(rTurno.value) url += '?turno=' + encodeURIComponent(rTurno.value);
+    const turmas = await (await fetch(url)).json();
+    rTurma.innerHTML = '<option value="">Turma</option>';
+    turmas.forEach(t=>{
+      rTurma.insertAdjacentHTML('beforeend', `<option value="${t.id}">${t.nome} – ${t.turno}</option>`);
+    });
+    rTurma.disabled = false;
+  }catch(e){
+    rTurma.innerHTML = '<option value="">Erro</option>';
+  }
+}
+
+async function rCarregaAlunos(){
+  rAluno.innerHTML = '<option value="">Carregando…</option>';
+  rAluno.disabled = true;
+  try{
+    const alunos = await (await fetch(`{{ url_for('api_alunos') }}?turma_id=${encodeURIComponent(rTurma.value)}`)).json();
+    rAluno.innerHTML = '<option value="">Aluno</option>';
+    alunos.forEach(a=>{
+      rAluno.insertAdjacentHTML('beforeend', `<option value="${a.id}">${a.nome}</option>`);
+    });
+    rAluno.disabled = false;
+  }catch(e){
+    rAluno.innerHTML = '<option value="">Erro</option>';
+  }
+}
+
+async function rCarregaResponsaveis(){
+  rLista.innerHTML = '<li class="list-group-item small text-secondary">Carregando…</li>';
+  if(!rAluno.value){ rLista.innerHTML = '<li class="list-group-item small text-secondary">Selecione um aluno.</li>'; return; }
+  try{
+    const resps = await (await fetch(`{{ url_for('api_responsaveis') }}?aluno_id=${encodeURIComponent(rAluno.value)}`)).json();
+    if(!resps.length){
+      rLista.innerHTML = '<li class="list-group-item small text-secondary">Nenhum responsável vinculado.</li>';
+      return;
+    }
+    rLista.innerHTML = '';
+    resps.forEach(r=>{
+      const badge = r.principal ? '<span class="badge text-bg-primary ms-2">Principal</span>' : '';
+      const li = document.createElement('li');
+      li.className = 'list-group-item d-flex justify-content-between align-items-center';
+      li.innerHTML = `
+        <div class="me-2">
+          <div class="fw-semibold">${r.nome} ${badge}</div>
+          <div class="small text-secondary">Aluno selecionado</div>
+        </div>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('responsaveis') }}">
+          <i class="fa-solid fa-up-right-from-square"></i>
+        </a>`;
+      rLista.appendChild(li);
+    });
+  }catch(e){
+    rLista.innerHTML = '<li class="list-group-item text-danger small">Falha ao carregar.</li>';
+  }
+}
+
+rTurno?.addEventListener('change', ()=>{ rCarregaTurmas(); rLista.innerHTML = '<li class="list-group-item small text-secondary">Selecione um aluno.</li>'; });
+rTurma?.addEventListener('change', ()=>{ rCarregaAlunos(); rLista.innerHTML = '<li class="list-group-item small text-secondary">Selecione um aluno.</li>'; });
+rAluno?.addEventListener('change', rCarregaResponsaveis);
+
+</script>
+{% endblock %}
